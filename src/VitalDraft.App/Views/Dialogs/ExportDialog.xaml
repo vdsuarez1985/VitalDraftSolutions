@@ -1,0 +1,45 @@
+<Window x:Class="VitalDraft.App.Views.Dialogs.ExportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Export Data" Width="440" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource Surface2Brush}">
+
+    <StackPanel Margin="24">
+        <TextBlock Text="Export Data" Style="{StaticResource HeadingStyle}" Margin="0,0,0,20"/>
+
+        <Label Content="Format"/>
+        <ComboBox SelectedValue="{Binding ExportFormat}" Margin="0,0,0,12">
+            <ComboBoxItem Content="Excel" IsSelected="True"/>
+            <ComboBoxItem Content="PDF"/>
+            <ComboBoxItem Content="Summary"/>
+        </ComboBox>
+
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <Label Content="From Date"/>
+                <DatePicker SelectedDate="{Binding FromDate}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <Label Content="To Date"/>
+                <DatePicker SelectedDate="{Binding ToDate}"/>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource SuccessBrush}"
+                   Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"
+                    Content="Export" Command="{Binding ExportCommand}" Margin="8,0,0,0"
+                    IsEnabled="{Binding IsExporting, Converter={StaticResource BoolToVisConverter}, ConverterParameter=invert}"/>
+            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
+                    Content="Close" Command="{Binding CloseCommand}"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+
+  <Package Name="VitalDraft Solutions"
+           Manufacturer="VitalDraft"
+           Version="1.0.0.0"
+           UpgradeCode="A1B2C3D4-E5F6-7890-ABCD-EF1234567800"
+           Language="1033"
+           Codepage="1252">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- UI -->
+    <WixUI Id="WixUI_InstallDir" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <WixUIRef Id="WixUI_InstallDir" />
+
+    <!-- Banner and background bitmaps -->
+    <WixVariable Id="WixUIBannerBmp" Value="installer_banner.bmp" />
+
+    <!-- Default install folder -->
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="VitalDraft Solutions" />
+    </StandardDirectory>
+
+    <!-- Start menu -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="VitalDraft Solutions"/>
+    </StandardDirectory>
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+
+      <!-- Main executable -->
+      <Component Id="MainExecutable" Guid="B2C3D4E5-F6A7-8901-BCDE-F12345678901">
+        <File Id="MainExe"
+              Source="$(var.SolutionDir)src\VitalDraft.App\bin\Release\net8.0-windows\VitalDraftSolutions.exe"
+              KeyPath="yes" />
+
+        <!-- Start menu shortcut -->
+        <Shortcut Id="StartMenuShortcut"
+                  Directory="ApplicationProgramsFolder"
+                  Name="VitalDraft Solutions"
+                  Description="Civil Engineering Time &amp; Project Manager"
+                  WorkingDirectory="INSTALLFOLDER"/>
+
+        <!-- Desktop shortcut -->
+        <Shortcut Id="DesktopShortcut"
+                  Directory="DesktopFolder"
+                  Name="VitalDraft Solutions"
+                  Description="Civil Engineering Time &amp; Project Manager"
+                  WorkingDirectory="INSTALLFOLDER"/>
+
+        <!-- Uninstall shortcut -->
+        <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall"/>
+        <RegistryValue Root="HKCU"
+                       Key="Software\VitalDraftSolutions"
+                       Name="installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="no" />
+      </Component>
+
+      <!-- App data directory -->
+      <Component Id="AppDataDir" Guid="C3D4E5F6-A7B8-9012-CDEF-123456789013">
+        <CreateFolder Directory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKCU"
+                       Key="Software\VitalDraftSolutions"
+                       Name="InstallPath"
+                       Type="string"
+                       Value="[INSTALLFOLDER]"
+                       KeyPath="yes" />
+      </Component>
+
+    </ComponentGroup>
+
+    <!-- Feature definition -->
+    <Feature Id="ProductFeature" Title="VitalDraft Solutions" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+
+  </Package>
+</Wix>

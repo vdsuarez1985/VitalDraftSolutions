@@ -1,0 +1,111 @@
+<Page x:Class="VitalDraft.App.Views.Dashboard.ProjectDashboardView"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+      Background="{StaticResource SurfaceBrush}"
+      Title="Project Dashboard">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+        <StackPanel>
+            <TextBlock Text="{Binding ProjectName}" Style="{StaticResource HeadingStyle}" Margin="0,0,0,4"/>
+            <TextBlock Text="Project Dashboard" Style="{StaticResource CaptionStyle}" Margin="0,0,0,20"/>
+
+            <!-- KPI row -->
+            <WrapPanel Margin="0,0,0,20">
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Total Hours" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding TotalHours, StringFormat='{}{0:F1} h'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource PrimaryLightBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Estimated Hours" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding EstimatedHours, StringFormat='{}{0:F1} h'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Agreed Price" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding AgreedPrice, StringFormat='€ {0:N2}'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource SuccessBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Completion" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding CompletionPercent, StringFormat='{}{0:F0} %'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource AccentBrush}"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <!-- Progress bar -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <TextBlock Text="Overall Progress" Style="{StaticResource SubheadingStyle}"/>
+                        <TextBlock DockPanel.Dock="Right"
+                                   Text="{Binding CompletionPercent, StringFormat='{}{0:F1}%'}"
+                                   Style="{StaticResource BodyStyle}" Foreground="{StaticResource AccentBrush}"/>
+                    </DockPanel>
+                    <ProgressBar Value="{Binding CompletionPercent}" Maximum="100"
+                                 Height="12" Minimum="0"
+                                 Foreground="{StaticResource AccentBrush}"
+                                 Background="{StaticResource Surface3Brush}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Charts -->
+            <Grid Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource SectionCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Monthly Hours" Style="{StaticResource SubheadingStyle}" Margin="0,0,0,8"/>
+                        <lvc:CartesianChart Series="{Binding MonthlyHoursSeries}"
+                                           XAxes="{Binding MonthlyXAxes}"
+                                           Height="200" LegendPosition="Hidden"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource SectionCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Hours by Discipline" Style="{StaticResource SubheadingStyle}" Margin="0,0,0,8"/>
+                        <lvc:PieChart Series="{Binding DisciplineHoursSeries}" Height="200" LegendPosition="Bottom"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Disciplines table -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock Text="Disciplines" Style="{StaticResource SubheadingStyle}" DockPanel.Dock="Left"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"
+                                Content="+ Add Discipline" Click="AddDisciplineButton_Click"/>
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding Disciplines}"
+                              Style="{StaticResource AppDataGridStyle}"
+                              ColumnHeaderStyle="{StaticResource AppDataGridColumnHeaderStyle}"
+                              CellStyle="{StaticResource AppDataGridCellStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Discipline" Binding="{Binding Name}" Width="2*"/>
+                            <DataGridTextColumn Header="Hours Logged" Binding="{Binding TotalHours, StringFormat=F1}" Width="*"/>
+                            <DataGridTextColumn Header="Est. Hours" Binding="{Binding EstimatedHours, StringFormat=F1}" Width="*"/>
+                            <DataGridTextColumn Header="Agreed Price" Binding="{Binding AgreedPrice, StringFormat='€ \{0:N2\}'}" Width="*"/>
+                            <DataGridTextColumn Header="Est. Rate" Binding="{Binding EstimatedRate, StringFormat='€ \{0:N2\}/h'}" Width="*"/>
+                            <DataGridTextColumn Header="Completion" Binding="{Binding CompletionPercent, StringFormat='{}{0:F0}%'}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

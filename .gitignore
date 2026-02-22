@@ -1,0 +1,45 @@
+## .NET / C# build artifacts
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.Designer.cs.bak
+
+## NuGet
+packages/
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+
+## Test results
+TestResults/
+*.trx
+*.coverage
+
+## Runtime data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+## Logs
+Logs/
+*.log
+
+## OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+## WiX installer output
+*.msi
+*.wixobj
+*.wixpdb
+
+## Rider / JetBrains
+.idea/
+*.DotSettings.user
+
+## Backup archives
+*.vtd

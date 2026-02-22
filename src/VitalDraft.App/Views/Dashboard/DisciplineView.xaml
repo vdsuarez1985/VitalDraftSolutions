@@ -1,0 +1,133 @@
+<Page x:Class="VitalDraft.App.Views.Dashboard.DisciplineView"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+      Background="{StaticResource SurfaceBrush}"
+      Title="Discipline">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+        <StackPanel>
+            <TextBlock Text="{Binding Discipline.Name, FallbackValue='Discipline'}"
+                       Style="{StaticResource HeadingStyle}" Margin="0,0,0,4"/>
+            <TextBlock Text="{Binding Discipline.ProjectName, StringFormat='Project: {0}'}"
+                       Style="{StaticResource CaptionStyle}" Margin="0,0,0,20"/>
+
+            <!-- KPI row -->
+            <WrapPanel Margin="0,0,0,20">
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Total Hours" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding Discipline.TotalHours, StringFormat='{}{0:F1} h', FallbackValue='—'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource PrimaryLightBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Estimated Hours" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding Discipline.EstimatedHours, StringFormat='{}{0:F1} h', FallbackValue='—'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Agreed Price" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding Discipline.AgreedPrice, StringFormat='€ {0:N2}', FallbackValue='—'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource SuccessBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Est. Rate (€/h)" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding Discipline.EstimatedRate, StringFormat='€ {0:N2}', FallbackValue='—'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource InfoBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Effective Rate (€/h)" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding Discipline.EffectiveRate, StringFormat='€ {0:N2}', FallbackValue='—'}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource AccentBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource KpiCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Sessions" Style="{StaticResource KpiLabelStyle}"/>
+                        <TextBlock Text="{Binding Sessions.Count}"
+                                   Style="{StaticResource KpiValueStyle}" Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+
+            <!-- Start session button -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Track time for this discipline" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Style="{StaticResource SuccessButtonStyle}"
+                            Content="▶ Start Session"
+                            Margin="0,0,8,0"
+                            Command="{Binding StartSessionCommand}"/>
+                    <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}"
+                            Content="+ Manual Entry"
+                            Click="AddManualSessionButton_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- Monthly chart -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Monthly Hours" Style="{StaticResource SubheadingStyle}" Margin="0,0,0,8"/>
+                    <lvc:CartesianChart Series="{Binding MonthlyHoursSeries}"
+                                       XAxes="{Binding MonthlyXAxes}"
+                                       Height="200" LegendPosition="Hidden"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Sessions table -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock Text="Sessions" Style="{StaticResource SubheadingStyle}"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButtonStyle}"
+                                Content="↺ Refresh" Command="{Binding RefreshCommand}"
+                                Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </DockPanel>
+                    <DataGrid ItemsSource="{Binding Sessions}"
+                              SelectedItem="{Binding SelectedSession}"
+                              Style="{StaticResource AppDataGridStyle}"
+                              ColumnHeaderStyle="{StaticResource AppDataGridColumnHeaderStyle}"
+                              CellStyle="{StaticResource AppDataGridCellStyle}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Date" Binding="{Binding StartTime, StringFormat='{}{0:yyyy-MM-dd}'}" Width="*"/>
+                            <DataGridTextColumn Header="Start" Binding="{Binding StartTime, StringFormat='{}{0:HH:mm}'}" Width="*"/>
+                            <DataGridTextColumn Header="End" Binding="{Binding EndTime, StringFormat='{}{0:HH:mm}'}" Width="*"/>
+                            <DataGridTextColumn Header="Duration (h)" Binding="{Binding DurationHours, StringFormat=F2}" Width="*"/>
+                            <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="2*"/>
+                            <DataGridCheckBoxColumn Header="Manual" Binding="{Binding IsManualEntry}" Width="Auto"/>
+                            <DataGridTemplateColumn Header="Actions" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource IconButtonStyle}"
+                                                    Content="✎" ToolTip="Edit"
+                                                    Click="EditSessionButton_Click"/>
+                                            <Button Style="{StaticResource IconButtonStyle}"
+                                                    Content="✕" ToolTip="Delete"
+                                                    Foreground="{StaticResource ErrorBrush}"
+                                                    Command="{Binding DataContext.DeleteSessionCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
