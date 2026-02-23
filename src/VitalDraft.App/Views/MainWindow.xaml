@@ -13,19 +13,11 @@
         Foreground="{StaticResource TextPrimaryBrush}">
 
     <Window.Resources>
-        <Style x:Key="NavItemStyle" TargetType="TreeViewItem">
+        <Style x:Key="NavItemStyle" TargetType="TreeViewItem"
+               BasedOn="{StaticResource {x:Type TreeViewItem}}">
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="FontSize" Value="13"/>
-            <Style.Triggers>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{StaticResource PrimaryDarkBrush}"/>
-                </Trigger>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{StaticResource Surface3Brush}"/>
-                </Trigger>
-            </Style.Triggers>
         </Style>
     </Window.Resources>
 
@@ -99,7 +91,7 @@
                     </TreeView>
 
                     <!-- Quick action buttons -->
-                    <Separator Style="{StaticResource HorizontalDivider}" Margin="8,8"/>
+                    <Rectangle Height="1" Fill="{StaticResource Surface3Brush}" Margin="8,8"/>
                     <Button Style="{StaticResource SecondaryButtonStyle}" Margin="8,2"
                             Content="+ Add Client" Click="AddClientButton_Click"/>
                 </StackPanel>

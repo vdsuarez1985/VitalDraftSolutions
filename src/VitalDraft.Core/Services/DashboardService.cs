@@ -28,12 +28,12 @@ public class DashboardService : IDashboardService
         var monthHours = allSessions.Where(s => s.StartTime >= startOfMonth).Sum(s => s.DurationMinutes) / 60m;
         var weekHours = allSessions.Where(s => s.StartTime >= startOfWeek).Sum(s => s.DurationMinutes) / 60m;
 
-        var totalRevenue = await _db.ProjectDisciplines.SumAsync(d => d.AgreedPrice, ct);
+        var totalRevenue = (decimal)await _db.ProjectDisciplines.SumAsync(d => (double)d.AgreedPrice, ct);
 
-        var monthRevenue = await _db.ProjectDisciplines
+        var monthRevenue = (decimal)await _db.ProjectDisciplines
             .Include(d => d.Sessions)
             .Where(d => d.Sessions.Any(s => s.StartTime >= startOfMonth))
-            .SumAsync(d => d.AgreedPrice, ct);
+            .SumAsync(d => (double)d.AgreedPrice, ct);
 
         var activeClients = await _db.Clients.CountAsync(c => !c.IsArchived, ct);
         var activeProjects = await _db.Projects.CountAsync(p => !p.IsArchived, ct);
@@ -52,9 +52,9 @@ public class DashboardService : IDashboardService
             .Select(g =>
             {
                 var discIds = g.Select(s => s.ProjectDisciplineId).Distinct().ToHashSet();
-                var rev = _db.ProjectDisciplines
+                var rev = (decimal)_db.ProjectDisciplines
                     .Where(d => discIds.Contains(d.Id))
-                    .Sum(d => d.AgreedPrice);
+                    .Sum(d => (double)d.AgreedPrice);
                 return new MonthlyData(g.Key.Year, g.Key.Month, rev);
             })
             .OrderBy(m => m.Year).ThenBy(m => m.Month)

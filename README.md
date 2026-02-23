@@ -2,6 +2,8 @@
 
 A professional WPF desktop application for civil engineering freelancers to track work time organized as **Client → Project → Discipline**.
 
+![Screenshot](docs/screenshot.png)
+
 ## Features
 
 - **Time Tracker** — Start/stop sessions with one click; heartbeat every 30 s survives crashes

@@ -26,6 +26,22 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Catch unhandled exceptions on the UI thread (e.g., from async void event handlers)
+        DispatcherUnhandledException += (_, args) =>
+        {
+            var ex = args.Exception;
+            Log.Fatal(ex, "Unhandled dispatcher exception.");
+            try
+            {
+                var crashFile = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "VitalDraftSolutions", "crash.txt");
+                File.WriteAllText(crashFile, $"[DispatcherUnhandled] {DateTime.Now:o}\n{ex}");
+            }
+            catch { /* ignore */ }
+            args.Handled = true; // keep app alive for crash diagnosis
+        };
+
         // Set up Serilog
         var logDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -33,11 +49,37 @@ public partial class App : Application
         Directory.CreateDirectory(logDir);
 
         Log.Logger = new LoggerConfiguration()
-            .MinimumLevel.Information()
+            .MinimumLevel.Debug()
             .WriteTo.File(Path.Combine(logDir, "vitaldraft-.log"), rollingInterval: RollingInterval.Day)
             .CreateLogger();
 
         Log.Information("VitalDraft Solutions starting up.");
+
+        try
+        {
+            await StartupAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Fatal startup error.");
+            Log.CloseAndFlush();
+            // Write error to a dedicated crash file for diagnosis
+            try
+            {
+                var crashFile = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "VitalDraftSolutions", "crash.txt");
+                File.WriteAllText(crashFile, $"{DateTime.Now:o}\n{ex}");
+            }
+            catch { /* ignore crash file write errors */ }
+            MessageBox.Show($"Startup failed:\n{ex.Message}", "VitalDraft — Fatal Error",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    private async System.Threading.Tasks.Task StartupAsync()
+    {
 
         // Database path
         var dataDir = Path.Combine(
@@ -102,11 +144,11 @@ public partial class App : Application
 
         _services = services.BuildServiceProvider();
 
-        // Run migrations
+        // Ensure database schema exists (EnsureCreated is more reliable than migrations for desktop apps)
         using (var scope = _services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<VitalDraftDbContext>();
-            await db.Database.MigrateAsync();
+            await db.Database.EnsureCreatedAsync();
         }
 
         // Check for crashed session
